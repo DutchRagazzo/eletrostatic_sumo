@@ -1,0 +1,12 @@
+﻿teste,analitico,numerico,erro_relativo_pct,unidade
+1A_soma_quedas,8.0,8.0,0.0,V
+2A_integral_E_dr,8.4,8.4,0.0,V
+3B_RC_solve_ivp,0.0,1.6547474501749093e-10,,erro_abs_max_V
+1C_Vprobe_50x50_vs_malha_200,4.020849378862346,3.7949790769926537,5.617477318526162,"V (referência = malha mais fina, não solução analítica)"
+1C_Vprobe_100x100_vs_malha_200,4.020849378862346,4.007737310703744,0.32610194819861166,"V (referência = malha mais fina, não solução analítica)"
+2A_Laplace_coaxial_V(r)_n=50,3.2697804581710397,3.2591508501028654,0.3250862926167207,V
+2A_E_vs_direcao_radial_n=50,0.0,0.12419704684186321,,desvio_angular_medio_graus (E deve ser normal às equipotenciais)
+2A_Laplace_coaxial_V(r)_n=100,3.2697804581710397,3.2522326281467557,0.5366669184297277,V
+2A_E_vs_direcao_radial_n=100,0.0,0.0732380016212783,,desvio_angular_medio_graus (E deve ser normal às equipotenciais)
+2A_Laplace_coaxial_V(r)_n=200,3.2697804581710397,3.2532797083234475,0.504643967956856,V
+2A_E_vs_direcao_radial_n=200,0.0,0.0495408219276537,,desvio_angular_medio_graus (E deve ser normal às equipotenciais)

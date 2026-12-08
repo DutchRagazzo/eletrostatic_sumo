@@ -1,0 +1,5 @@
+Logos usadas no projeto (fornecidas pela equipe):
+- logo_ufpb.png  (UFPB; recortada das margens e convertida para PNG real a partir do arquivo enviado)
+- logo_ci.png    (Centro de Informática, UFPB)
+A apresentação HTML (capa e último slide) e o relatório LaTeX (capa) usam esses dois arquivos pelos caminhos relativos ../LOGOS/.
+Não substitua por versões redesenhadas; se houver logos oficiais atualizadas, troque os arquivos mantendo os nomes.

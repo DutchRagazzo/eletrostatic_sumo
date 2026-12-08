@@ -1,0 +1,402 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{geometry}
+\geometry{margin=2.0cm}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+\captionsetup{font=small,labelfont=bf}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{VON BONAPARTE --- Análise Eletrostática}
+\fancyhead[R]{Los Hermanos / UFPB}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+
+\title{\textbf{Relatório Técnico}\\[0.35em]
+\large Análise Eletrostática, Modelagem Matemática e\\
+Simulação Computacional do Robô Sumô Autônomo\\
+\textbf{VON BONAPARTE}}
+\author{Equipe Los Hermanos\\
+Arthur Napoleão Teixeira Neto (20260037780)\\
+Gabriel Holanda da Silva (20260037841)\\
+Gabriel Oliveira de Moura (20260037888)\\
+Leony Thawan Gomes de Oliveira (20260099620)\\[0.6em]
+\textit{Engenharia de Robôs --- Centro de Informática --- UFPB}\\
+Disciplina: Física Aplicada e Eletromagnetismo\\
+Prof. Jorge Gabriel Gomes de Souza Ramos.\\
+}
+\date{Dezembro de 2026}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{0.8cm}
+% Logotipos oficiais (arquivos em ../LOGOS): Centro de Informática e UFPB.
+% Se algum arquivo faltar, aparece uma caixa reservada em vez de quebrar a compilação.
+\noindent\begin{minipage}[c][3.0cm][c]{0.46\textwidth}\centering
+\IfFileExists{../LOGOS/logo_ci.png}{\includegraphics[height=1.8cm,keepaspectratio]{../LOGOS/logo_ci.png}}{\fbox{\parbox[c][1.5cm][c]{0.82\linewidth}{\centering\small Inserir logo\\Centro de Informática}}}
+\end{minipage}\hfill
+\begin{minipage}[c][3.0cm][c]{0.46\textwidth}\centering
+\IfFileExists{../LOGOS/logo_ufpb.png}{\includegraphics[height=2.8cm,keepaspectratio]{../LOGOS/logo_ufpb.png}}{\fbox{\parbox[c][1.5cm][c]{0.82\linewidth}{\centering\small Inserir logo\\UFPB}}}
+\end{minipage}
+\vspace{2.0cm}
+{\Large Universidade Federal da Paraíba\\[0.25em]
+Centro de Informática\\[0.25em]
+Engenharia de Robôs\\[1.2cm]}
+{\LARGE\bfseries Relatório Técnico\\[0.5cm]}
+{\large Análise Eletrostática, Modelagem Matemática e\\
+Simulação Computacional do Robô Sumô Autônomo\\[0.5cm]}
+{\Huge\bfseries VON BONAPARTE\\[1.4cm]}
+{\large Equipe Los Hermanos\\[0.5cm]
+Arthur Napoleão Teixeira Neto (20260037780)\\
+Gabriel Holanda da Silva (20260037841)\\
+Gabriel Oliveira de Moura (20260037888)\\
+Leony Thawan Gomes de Oliveira (20260099620)\\[0.8cm]
+Disciplina: Física Aplicada e Eletromagnetismo\\
+Prof. Jorge Gabriel Gomes de Souza Ramos\\[1.0cm]
+Dezembro de 2026}
+\vfill
+\end{titlepage}
+\hypersetup{pageanchor=false}
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+
+%======================================================================
+\section{Introdução}
+%======================================================================
+
+A Engenharia de Robôs exige a integração rigorosa entre Mecânica Clássica, Eletrônica Embarcada, Controle e Eletromagnetismo. Enquanto a cinemática e a dinâmica descrevem o movimento macroscópico do robô, o Eletromagnetismo governa o comportamento interno de baterias, drivers, motores, cabos, sensores e proteções contra descargas eletrostáticas.
+
+Este relatório aplica integralmente o \textit{Caderno-Guia de Projetos Computacionais} ao protótipo real do robô sumô autônomo \textbf{VON BONAPARTE}, desenvolvido pela equipe Los Hermanos na disciplina paralela de projeto. O objetivo é investigar a distribuição espacial do potencial elétrico \(V\), do campo elétrico \(\vec{E}=-\nabla V\), o comportamento de materiais dielétricos, a energia eletrostática armazenada e as possibilidades de blindagem nos subsistemas críticos do protótipo.
+
+O robô possui três níveis estruturais em MDF de 6\,mm, rampa frontal de alumínio de 2\,mm inclinada a aproximadamente \(30^\circ\), dois motores CC (especificações informadas: 6\,V, redução 30:1, \(\approx 200\)\,RPM), dois módulos BTS7960, Arduino Uno R3, cinco sensores infravermelhos TCRT5000 e dois ultrassônicos HC-SR04. A alimentação de potência é fornecida por bateria Li-ion 2S (7,4\,V nominal / 8,4\,V máximo) e a lógica por power bank de 5\,V via USB. A tensão da bateria corresponde ao barramento dos drivers; ela não deve ser confundida com a tensão efetiva aplicada aos motores, que depende do chaveamento PWM. Não foi registrada forma de onda nos terminais dos motores.
+
+Os dados são classificados segundo a origem. Valores estimados e cenários não são medições do protótipo:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{A} --- Confirmado pela equipe;
+\item \textbf{B} --- Extraído de datasheet oficial;
+\item \textbf{C} --- Literatura técnica de materiais;
+\item \textbf{D} --- Estimado com justificativa explícita;
+\item \textbf{E} --- Desconhecido; depende de medição experimental (paquímetro, leitura de capacitores).
+\end{itemize}
+As dimensões internas dos motores, as capacitâncias dos módulos BTS7960, a geometria externa dos cabos e os parâmetros dielétricos específicos do laminado de fenolite e da fita isolante ainda não foram medidos/identificados. O fenolite é a placa-base; as trilhas condutoras são de cobre. O isolamento externo observado nos cabos é fita isolante preta comum. Nenhum valor de capacitância foi atribuído aos BTS7960. Os cenários numéricos permanecem identificados como hipóteses editáveis em \texttt{dados\_experimento.py}.
+
+%======================================================================
+\section{Inventário Eletrostático do Protótipo}
+%======================================================================
+
+Antes de qualquer modelagem, realizou-se a auditoria eletrostática exigida pelo roteiro. A Tabela~\ref{tab:inventario} resume os componentes relevantes.
+
+\begin{table}[H]
+\centering
+\caption{Ficha técnica de caracterização eletrostática do VON BONAPARTE.}
+\label{tab:inventario}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llp{2.8cm}llp{2.0cm}@{}}
+\toprule
+Subsistema & Componente & Geometria & \(V\) / \(\Delta V\) & \(\varepsilon_r\), \(E_{\mathrm{rup}}\) & Sit. \\
+\midrule
+Potência & Bateria Li-ion 2S & Cilindros/placas & 7,4--8,4\,V & --- & A \\
+Potência & Módulos BTS7960 & Placa eletrônica & até 8,4\,V & Capacitâncias não confirmadas & A/E \\
+Distribuição & Placa de fenolite cobreado & Barramentos 5 V/GND & 5\,V/GND & Trilhas em cobre; substrato fenolítico & A \\
+Cabeamento & Fio 2,5\,mm\(^2\) + fita isolante preta comum & Cilíndrico idealizado & 8,4\,V & Fita: marca, composição e espessura não identificadas & A+E \\
+Motores & Mingzhe (modelo exato não identificado) & Enrol.--verniz--ar & 6\,V & Verniz \(\approx 3{,}5\); ar 1 & A+C/D \\
+Sensores & TCRT5000, HC-SR04 & Planar/pontual & 5\,V & Ar + plástico & B \\
+Chassi & MDF 6 mm + rampa Al & Estrutura isolante + peça metálica & flutuante & MDF dielétrico; Al condutor & A+E \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\textbf{Observações técnicas:}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item Espessuras de verniz do fio esmaltado, capacitâncias dos módulos BTS7960 e dimensões da fita isolante permanecem desconhecidas. A placa de distribuição é de fenolite cobreado: o substrato é fenolite e as trilhas condutoras são de cobre. O tipo exato de resina, a formulação e a espessura do laminado não foram identificados; não se atribui uma permissividade específica à placa.
+\item Os cabos de potência de 2,5\,mm\(^2\) \textbf{não são coaxiais}; o modelo cilíndrico é utilizado apenas para ordem de grandeza e capacitância parasita. O isolamento externo aplicado é fita isolante preta comum. Como marca, composição e espessura não foram identificadas, não se atribui à fita uma permissividade ou rigidez dielétrica específica; o valor parametrizado no programa serve apenas para análise de sensibilidade.
+\item A gaiola de Faraday analisada no Bloco~5 é proposta de melhoria, não característica existente no protótipo atual. Não se presume continuidade elétrica entre as peças metálicas sem ensaio de continuidade.
+\item O MDF de 6 mm do chassi é tratado como material dielétrico, não como isolante perfeito. Zhou et al. (2013) mediram amostras de MDF com umidades de 0%, 4% e 8,4% e encontraram permissividade relativa real entre aproximadamente 1,03 e 1,50 nas frequências de 6,78 a 40,68 MHz; os próprios autores mostram que a permissividade aumenta com a umidade e diminui com a frequência. Esses valores são referências experimentais para amostras específicas em radiofrequência, não um coeficiente universal nem uma medição do MDF de 6 mm usado no robô. Para a modelagem eletrostática do protótipo, mantém-se a permissividade do MDF como não caracterizada. Fichas comerciais também mostram que densidade e propriedades mecânicas variam com a espessura e o fabricante; por exemplo, painéis MDF de 6--9 mm apresentam densidade nominal próxima de 740--780 kg/m$^3$ em uma ficha técnica de fabricante, valor que não substitui a medição da nossa placa.
+\end{itemize}
+
+%======================================================================
+\section{Fundamentação Teórica}
+%======================================================================
+
+\subsection{Campo e potencial elétrico}
+O campo elétrico \(\vec{E}\) e o potencial escalar \(V\) relacionam-se por
+\begin{equation}
+\vec{E} = -\nabla V.
+\end{equation}
+Em regiões livres de carga espacial (\(\rho=0\)) o potencial obedece à equação de Laplace
+\begin{equation}
+\nabla^2 V = 0.
+\end{equation}
+A densidade volumétrica de energia eletrostática em meio linear e isotrópico é
+\begin{equation}
+u_e = \frac12 \varepsilon_0 \varepsilon_r E^2,
+\end{equation}
+e a energia total armazenada em um capacitor
+\begin{equation}
+U_e = \frac12 C V^2 = \frac{Q^2}{2C}.
+\end{equation}
+
+\subsection{Dielétricos em série (isolamento planar)}
+Para dois meios planos com espessuras \(d_1\), \(d_2\) e permissividades relativas \(\varepsilon_{r1}\), \(\varepsilon_{r2}\) submetidos à diferença de potencial \(V_0\), a continuidade da componente normal do deslocamento elétrico (\(D_{1n}=D_{2n}\)) fornece
+\begin{equation}
+E_1 = \frac{V_0}{d_1 + d_2\,(\varepsilon_{r1}/\varepsilon_{r2})},\qquad
+E_2 = E_1\,\frac{\varepsilon_{r1}}{\varepsilon_{r2}}.
+\end{equation}
+O campo é sistematicamente maior no meio de menor \(\varepsilon_r\).
+
+\subsection{Simetria cilíndrica (Lei de Gauss)}
+Para um cabo coaxial ideal (raios \(a < r < b\))
+\begin{equation}
+E(r) = \frac{\lambda}{2\pi\varepsilon_0\varepsilon_r r} = \frac{V_0}{r\ln(b/a)},
+\end{equation}
+\begin{equation}
+V(r) = V_0\frac{\ln(b/r)}{\ln(b/a)},\qquad
+C' = \frac{2\pi\varepsilon_0\varepsilon_r}{\ln(b/a)}.
+\end{equation}
+
+\subsection{Efeito ponta e ESD}
+Em um condutor isolado de capacitância própria \(C_{\mathrm{chassi}}\approx 4\pi\varepsilon_0 R_{\mathrm{eq}}\)
+\begin{equation}
+E(r) = \frac{Q}{4\pi\varepsilon_0 r^2},\qquad
+\frac{E_{\mathrm{ponta}}}{E_{\mathrm{corpo}}} \approx \frac{R_{\mathrm{eq}}}{r_{\mathrm{ponta}}}.
+\end{equation}
+
+%======================================================================
+\section{Modelagem Matemática dos Cinco Blocos}
+%======================================================================
+
+\subsection{Bloco 1 --- Distribuição planar}
+Modelo de isolamento idealizado: verniz e microbolha de ar com espessuras hipotéticas de 50 e 100 \(\mu\mathrm{m}\), respectivamente, e permissividade do verniz adotada como cenário (não há medição interna nem identificação do verniz). Cenários de sobretensão PWM de \(1{,}0\) a \(2{,}5\times V_{\mathrm{nom}}\) (valores do roteiro, tratados como hipotéticos). Resolução numérica da equação de Laplace em 2D por diferenças finitas em malha regular mínima \(100\times 100\).
+
+\subsection{Bloco 2 --- Simetria cilíndrica}
+Modelo cilíndrico equivalente do cabo de potência de 2,5\,mm\(^2\). Raio do condutor calculado da seção transversal; razão \(b/a\) adotada como parâmetro editável. Cálculo de \(C'\), corrente capacitiva de modo comum e otimização \(b/a = e\).
+
+\subsection{Bloco 3 --- Energia capacitiva}
+Capacitância real dos módulos desconhecida; o programa varre cenários entre 10 e 220 \(\mu\mathrm{F}\). O transiente de pré-carga é calculado para \(R\in\{0{,}1;1;10;47\}\,\Omega\). Para a bateria 2S, \(V_{\max}=8{,}4\,\mathrm{V}<12\,\mathrm{V}\), então o limite do roteiro já é satisfeito no barramento direto, sem bleeder, salvo se existir estágio elevador.
+
+\subsection{Bloco 4 --- Efeito ponta e ESD}
+Modelo esférico equivalente do conjunto metálico exposto (rampa de Al, parafusos, carcaças). Cenários hipotéticos de potencial triboelétrico de 500\,V a 8\,000\,V.
+
+\subsection{Bloco 5 --- Blindagem}
+Simulação 2D da equação de Laplace para casca condutora fechada aterrada, fechada flutuante e com abertura. Uma casca fechada ideal também blinda a cavidade quando isolada e neutra; aterramento fixa o potencial e permite troca de carga. A gaiola é proposta de melhoria, não existe no robô atual.
+
+%======================================================================
+\section{Metodologia Computacional}
+%======================================================================
+
+Todo o código foi implementado em Python~3 com NumPy, Matplotlib, Pandas e SciPy. A estrutura é modular:
+\begin{verbatim}
+CODIGO/
+  main.py
+  dados_experimento.py       # parâmetros A–E
+  fisica.py                  # soluções analíticas
+  matematica_numerica.py     # Laplace 2D e gradiente
+  graficos.py                # figuras científicas
+  bloco1_isolamento_planar.py
+  bloco2_simetria_cilindrica.py
+  bloco3_energia_capacitiva.py
+  bloco4_efeito_ponta_esd.py
+  bloco5_blindagem.py
+  validacao.py               # testes e exportação CSV
+  resultados/
+    graficos/
+    validacao_analitico_numerica.csv
+\end{verbatim}
+
+A equação de Laplace em 2D é resolvida pelo método das diferenças finitas
+\begin{equation}
+V_{i,j}^{(k+1)} = \frac14\bigl(V_{i+1,j}^{(k)}+V_{i-1,j}^{(k)}+V_{i,j+1}^{(k)}+V_{i,j-1}^{(k)}\bigr),
+\end{equation}
+com estudo de convergência em malhas \(50\times 50\), \(100\times 100\) e \(200\times 200\). O campo é obtido numericamente por diferenças centradas:
+\begin{equation}
+E_x = -\frac{\partial V}{\partial x},\qquad
+E_y = -\frac{\partial V}{\partial y}.
+\end{equation}
+Validação prevista e executada pelo código: comparação de referência analítica e numérica, estudo de malha 50\(\times\)50, 100\(\times\)100 e 200\(\times\)200 no mapa 2D e inspeção da ortogonalidade. Os valores obtidos estão na Seção de Validação numérica.
+
+%======================================================================
+\section{Resultados}
+%======================================================================
+
+\subsection{Bloco 1 --- Isolamento planar e ranhura}
+
+O perfil unidimensional do isolamento motor (Figura~\ref{fig:1A}) mostra que o campo elétrico no ar é significativamente maior que no verniz, confirmando a concentração no dielétrico de menor \(\varepsilon_r\). Com \(V_0=6\,\mathrm{V}\), \(d_{\mathrm{ar}}=100\,\mu\mathrm{m}\) e \(d_{\mathrm{verniz}}=50\,\mu\mathrm{m}\), obtém-se \(E_{\mathrm{ar}}=5{,}25\times 10^4\,\mathrm{V/m}\) e \(E_{\mathrm{verniz}}=1{,}50\times 10^4\,\mathrm{V/m}\).
+
+Sobretensões PWM (Figura~\ref{fig:1B}) elevam \(E_{\mathrm{ar}}\) linearmente. O limiar de ruptura do ar seco (\(\approx 3\times 10^6\,\mathrm{V/m}\)) só seria atingido em combinações extremas de tensão de pico e redução severa da folga isolante (poeira/umidade), situações pouco prováveis no VON BONAPARTE em operação normal, mas relevantes para confiabilidade a longo prazo.
+
+O mapa 2D de um condutor circular em cavidade aterrada (Figura~\ref{fig:1C}) apresenta o campo ao redor do condutor. A geometria é idealizada e não representa a seção interna medida do motor.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+  \includegraphics[width=\textwidth]{bloco1_1A_perfil_motor.png}
+  \caption{Perfil \(V(x)\) e \(E(x)\).}
+  \label{fig:1A}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+  \includegraphics[width=\textwidth]{bloco1_1B_sobretensao.png}
+  \caption{Efeito de sobretensão PWM.}
+  \label{fig:1B}
+\end{subfigure}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{bloco1_1C_laplace_2d.png}
+\caption{Mapa 2D de potencial e linhas de campo na ranhura (diferenças finitas).}
+\label{fig:1C}
+\end{figure}
+
+\subsection{Bloco 2 --- Cabo de potência (modelo cilíndrico)}
+
+No modelo cilíndrico idealizado, com raio equivalente de cobre \(a\approx 0{,}892\,\mathrm{mm}\), raio externo hipotético \(b\approx 2{,}23\,\mathrm{mm}\) e \(V_0=8{,}4\,\mathrm{V}\) (Figura~\ref{fig:2A}):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \(E_{\max}=E(a)\approx 1{,}03\times 10^4\,\mathrm{V/m}\);
+\item Verificação numérica \(\displaystyle\int_a^b E(r)\,dr \approx 8{,}40\,\mathrm{V}\);
+\item \(C'\approx 182\,\mathrm{pF/m}\), \(C_{\mathrm{total}}(L=2\,\mathrm{m})\approx 364\,\mathrm{pF}\);
+\item A corrente capacitiva é uma faixa de sensibilidade a \(dV/dt\), comprimento e impedância de fonte; não há valor medido para o robô.
+\end{itemize}
+
+A otimização da razão geométrica (Figura~\ref{fig:2C}) confirma que \(E(a)\) é minimizado quando \(b/a = e \approx 2{,}718\).
+
+O Experimento 2B foi executado como análise de sensibilidade, pois o chicote não é coaxial e sua capacitância parasita real não foi medida. Para o cabo equivalente, adotaram-se explicitamente \(L=0{,}30\,\mathrm{m}\), \(b/a=2{,}5\), \(\varepsilon_r=3\) e faixas hipotéticas de \(dV/dt\) e resistência de saída. O código calcula \(C=C'L\), \(I_C=C\,dV/dt\) e \(\tau=RC\); os resultados servem para avaliar ordens de grandeza, não para afirmar distorção observada no robô.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+  \includegraphics[width=\textwidth]{bloco2_2A_perfis_cabo.png}
+  \caption{Perfis \(V(r)\) e \(E(r)\).}
+  \label{fig:2A}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+  \includegraphics[width=\textwidth]{bloco2_2C_otimizacao.png}
+  \caption{Otimização \(b/a\).}
+  \label{fig:2C}
+\end{subfigure}
+\end{figure}
+
+\subsection{Bloco 3 --- Energia e transiente capacitivo}
+
+A Figura~\ref{fig:3B} usa \(C=100\,\mu\mathrm{F}\) apenas como cenário gráfico parametrizado; esse valor não foi atribuído aos módulos BTS7960 nem medido no protótipo. A varredura do código em \(C=10,47,100,220\,\mu\mathrm{F}\) produz, a 8,4 V, energias de aproximadamente 0,353; 1,658; 3,528 e 7,762 mJ. Esses números não são atribuídos ao robô enquanto a capacitância real não for identificada. A densidade volumétrica não é calculada porque o volume real dos capacitores também é desconhecido. O Experimento 3A, portanto, apresenta carga e energia em função de capacitâncias hipotéticas. Não se atribui capacitância específica aos BTS7960: não foi possível confirmar esse dado pela identificação visual ou por medição. No Experimento 3C, o critério de tensão inferior a 12 V em até 5 s já é satisfeito no barramento 2S (máximo de 8,4 V), logo não se dimensiona um resistor de sangria para essa configuração.
+
+O transiente de pré-carga (Figura~\ref{fig:3B}) confirma o balanço energético \(W_{\mathrm{fonte}} = U_{e,\mathrm{final}} + E_{\mathrm{dissipada},R}\) para todos os valores de \(R\). Como a tensão máxima da bateria 2S é 8,4\,V, o limite de 12\,V já é satisfeito para o barramento diretamente conectado à bateria. Não se recomenda instalar resistor de sangria apenas para cumprir esse limite. Se houver outro estágio com tensão acima de 12 V, será necessário medir \(C\) e a tensão inicial e recalcular.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{bloco3_3B_pre_carga.png}
+\caption{Transiente de pré-carga para diferentes resistências \(R\).}
+\label{fig:3B}
+\end{figure}
+
+\subsection{Bloco 4 --- Efeito ponta e ESD}
+
+ESD (do inglês *Electrostatic Discharge*) significa descarga eletrostática: transferência rápida de carga entre corpos com potenciais diferentes. No cenário esférico equivalente, \(R_{\mathrm{eq}}=10\,\mathrm{cm}\) e \(r_{\mathrm{ponta}}=0{,}5\,\mathrm{mm}\) são hipóteses ilustrativas, não dimensões medidas. O fator geométrico 200 só é aplicável a regiões condutoras conectadas e equipotenciais. As energias de pulso ESD nos cenários hipotéticos de 500--8000\,V (Figura~\ref{fig:4B}) permanecem na faixa de \(\mu\mathrm{J}\) a centenas de \(\mu\mathrm{J}\) para a capacitância esférica equivalente \(C_{\mathrm{chassi}}\approx 11\,\mathrm{pF}\).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+  \includegraphics[width=\textwidth]{bloco4_4A_efeito_ponta.png}
+  \caption{Perfis \(V(r)\) e \(E(r)\) (ponta).}
+  \label{fig:4A}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+  \includegraphics[width=\textwidth]{bloco4_4B_esd.png}
+  \caption{Distância de arco e energia ESD.}
+  \label{fig:4B}
+\end{subfigure}
+\end{figure}
+
+\subsection{Bloco 5 --- Blindagem eletrostática}
+
+A simulação 2D (Figura~\ref{fig:5A}) resolve a equação de Laplace numa malha de \(121\times91\) nós, com campo externo imposto por \(V=20\,\mathrm{V}\) na borda esquerda e \(0\,\mathrm{V}\) nas demais bordas. Na casca fechada aterrada, o potencial da casca é \(0\,\mathrm{V}\) e o campo na cavidade é nulo. Na casca fechada isolada e neutra, o potencial não é imposto: ele é a incógnita que anula a carga líquida da casca (superposição de duas soluções de Laplace) e resultou em \(V_{\mathrm{casca}}\approx 2{,}88\,\mathrm{V}\); a cavidade também fica com \(E\approx0\) (da ordem de \(10^{-13}\,\mathrm{V/m}\), ruído numérico). Com a abertura lateral (casca aterrada), as linhas de campo atravessam o vão e o campo médio na cavidade foi cerca de \(2{,}0\%\) do campo externo médio de referência (\(\approx0{,}41\) contra \(20\,\mathrm{V/m}\), em unidades normalizadas). Aterramento fixa o potencial e permite troca de carga, mas não é requisito para a blindagem eletrostática ideal de uma casca fechada sem carga interna. Limitações: o modelo é eletrostático, bidimensional e idealizado (bordas com potencial fixo, casca perfeitamente condutora e geometria retangular simples); não representa efeitos 3D, transientes de PWM nem interferência eletromagnética. A gaiola é uma proposta de melhoria; deve considerar massa, dissipação térmica, abertura e estratégia de referência elétrica.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{bloco5_5A_blindagem.png}
+\caption{Comparação de blindagem: casca aterrada, isolada/neutra e com abertura. A espessura das linhas de campo cresce com \(|E|\); regiões de campo numericamente nulo não têm linhas.}
+\label{fig:5A}
+\end{figure}
+
+\subsection{Validação numérica}
+A execução reproduzível do programa gerou a tabela \path{resultados/validacao_analitico_numerica.csv}. Nos blocos 1A e 2A, a soma das quedas de potencial e a integral \(\int_a^b E(r)\,dr\) coincidem com as diferenças de potencial analíticas dentro da precisão numérica apresentada. No bloco 3B, a integração da EDO por \texttt{solve\_ivp} foi comparada à solução fechada do circuito RC. Para o mapa 1C, o potencial no mesmo ponto físico variou de 2,8462 V (50\(\times\)50) para 3,0058 V (100\(\times\)100) e 3,0156 V (200\(\times\)200); a diferença relativa entre as duas últimas malhas foi 0,326\%. O solver de Laplace foi validado contra a solução analítica do capacitor cilíndrico, \(V(r)=V_0\ln(b/r)/\ln(b/a)\), usando os raios do modelo equivalente (\(a=0{,}892\,\mathrm{mm}\), \(b=2{,}230\,\mathrm{mm}\), \(V_0=8{,}4\,\mathrm{V}\)): em \(r=(a+b)/2\) o potencial analítico é 3,2698 V e o numérico foi 3,2592 V (50\(\times\)50), 3,2522 V (100\(\times\)100) e 3,2533 V (200\(\times\)200), com erros relativos de 0,33\%, 0,54\% e 0,50\%. O erro não decresce de forma monótona porque o contorno circular é representado em escada numa malha cartesiana. A ortogonalidade entre \(\vec E\) e as equipotenciais (círculos) foi verificada pelo desvio angular médio entre o campo numérico e a direção radial, longe das bordas: 0,124\(^\circ\), 0,073\(^\circ\) e 0,050\(^\circ\) para as três malhas. Os mapas 2D são idealizações e não substituem a geometria medida do motor.
+
+%======================================================================
+\section{Discussão e Desafio Integrador}
+%======================================================================
+
+\subsection{Respostas às seis questões obrigatórias}
+
+\textbf{1. Diferença conceitual e matemática entre \(V\) e \(\vec{E}\).}\\
+O potencial elétrico \(V\) é um campo escalar (trabalho por unidade de carga). O campo elétrico \(\vec{E}=-\nabla V\) é um campo vetorial. No interior de um condutor em equilíbrio eletrostático, \(\vec{E}=0\) mesmo que o potencial seja elevado e constante. O inverso também ocorre: regiões de baixo potencial absoluto podem apresentar \(\vec{E}\) intenso se o gradiente for grande (ex.: microbolha de ar).
+
+\textbf{2. Perpendicularidade de \(\vec{E}\) às superfícies equipotenciais.}\\
+Por construção matemática, \(\vec{E}=-\nabla V\) é sempre normal às superfícies de nível de \(V\) e aponta no sentido de decréscimo do potencial. Os mapas 2D gerados pelo programa (Blocos~1 e~5) confirmam visualmente essa propriedade: as setas de \(\vec{E}\) cruzam as curvas equipotenciais em ângulo reto.
+
+\textbf{3. Concentração do campo no menor \(\varepsilon_r\).}\\
+A continuidade da componente normal de \(\vec{D}=\varepsilon\vec{E}\) implica \(E\) maior no meio de menor permissividade relativa. No isolamento do motor, o ar (\(\varepsilon_r\approx 1\)) concentra campo em relação ao verniz (\(\varepsilon_r\approx 3{,}5\)).
+
+\textbf{4. Microbolhas de ar nos motores PWM.}\\
+A rigidez dielétrica do ar (\(\approx 3\times 10^6\,\mathrm{V/m}\)) é muito inferior à do verniz. O campo local nas microbolhas atinge o limiar de ruptura primeiro, gerando descargas parciais e degradação progressiva do isolamento --- especialmente sob flancos rápidos de tensão PWM.
+
+\textbf{5. Carcaça aterrada versus flutuante.}\\
+A casca aterrada tem potencial fixado em \(V=0\) e pode trocar carga com a terra. A casca flutuante conserva sua carga líquida e assume um potencial próprio. Em equilíbrio eletrostático ideal, ambas blindam uma cavidade fechada contra campos externos se não houver carga interna; aterramento não é requisito para \(E_{\mathrm{int}}=0\). Isso não permite concluir que as carcaças dos motores estejam aterradas: a continuidade elétrica entre carcaças, rampa, parafusos e GND precisa ser medida.
+
+\textbf{6. Impacto prático no VON BONAPARTE.}\\
+As simulações recomendam: (i)~identificação dos capacitores de desacoplamento próximos aos BTS7960, sem recomendar substituição antes de verificar seus valores e condições; (ii)~organização e eventual blindagem dos cabos de sinal; (iii)~protocolo antiestático em laboratório; (iv)~avaliação de uma blindagem leve do segundo nível sem comprometer massa e ventilação; (v)~medição experimental (paquímetro e leitura de capacitores) dos parâmetros classificados como E.
+
+\subsection{Desafio integrador}
+A síntese dos cinco blocos indica quais regiões merecem inspeção: isolamento dos motores, cabos e conexões dos drivers, arestas metálicas e compartimento de controle. Não é possível atribuir energia armazenada real ao barramento sem identificar sua capacitância. As melhorias recomendadas são medir os componentes, organizar o roteamento, garantir conexões GND planejadas, revisar o desacoplamento e avaliar blindagem seletiva como proposta, considerando massa e ventilação.
+
+%======================================================================
+\section{Conclusão e Referências}
+%======================================================================
+
+O trabalho organiza a auditoria eletrostática e os modelos analíticos e numéricos dos cinco blocos exigidos. Os resultados de parâmetros não medidos são tratados como cenários de sensibilidade. Antes da entrega, a equipe ainda deve incorporar fotografias reais, confirmar as medições pendentes e verificar com o professor o tempo de apresentação. A validação numérica básica e a tabela de convergência já são geradas pelo programa e acompanham o pacote em CSV.
+
+As principais recomendações de engenharia são a confirmação experimental dos parâmetros ainda desconhecidos, o reforço do desacoplamento capacitivo e a consideração de blindagem seletiva do segundo nível.
+
+\subsection*{Referências}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item ZHOU, J.; ZHOU, H.; HU, C.; HU, S. Measurements of thermal and dielectric properties of medium density fiberboard with different moisture contents. \textit{BioResources}, v. 8, n. 3, p. 4185--4192, 2013. Disponível em: \url{https://bioresources.cnr.ncsu.edu/resources/measurements-of-thermal-and-dielectric-properties-of-medium-density-fiberboard-with-different-moisture-contents/}. Acesso em: 8 dez. 2026.
+\item PANEL PLUS. \textit{Physical properties: medium density fibreboard (MDF)}. Ficha técnica baseada nas normas EN 622-1 e EN 622-5. Disponível em: \url{https://www.panelplus.com/imgadmins/downloads_photo/pdf/th_20250129161707.pdf}. Acesso em: 8 dez. 2026.
+\item HALLIDAY, D.; RESNICK, R.; WALKER, J. \textit{Fundamentos de Física}, vol.\ 3: Eletromagnetismo. 10.\ ed. Rio de Janeiro: LTC, 2016.
+\item GRIFFITHS, D. J. \textit{Eletrodinâmica}. 3.\ ed. São Paulo: Pearson, 2011.
+\item SADIKU, M. N. O. \textit{Elementos de Eletromagnetismo}. 5.\ ed. Porto Alegre: Bookman, 2012.
+\item INFINEON TECHNOLOGIES. \textit{BTS 7960}: High Current PN Half Bridge. Datasheet Rev.\ 1.1, 2004.
+\item VISHAY SEMICONDUCTORS. \textit{TCRT5000, TCRT5000L}. Datasheet.
+\item MOEBS, W.; LING, S. J.; SANNY, J. \textit{University Physics}, Volume 2. OpenStax, 2016.
+\item OTT, H. W. \textit{Electromagnetic Compatibility Engineering}. Wiley, 2009.
+\item CHAPRA, S. C.; CANALE, R. P. \textit{Métodos Numéricos para Engenharia}. 7.\ ed. AMGH, 2016.
+\end{enumerate}
+
+\vspace{1em}
+\noindent\textit{Observação final:} Todos os valores marcados como D ou E no inventário e no código devem ser confirmados experimentalmente antes de decisões de projeto definitivas. O código-fonte completo, os gráficos e os dados numéricos encontram-se no repositório do projeto.
+
+\end{document}

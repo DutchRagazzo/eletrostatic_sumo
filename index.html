@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VON BONAPARTE — Análise Eletrostática | Los Hermanos</title>
+<style>
+/* ==========================================================
+   Estilo inspirado no deck frenagem-robo (Claude)
+   Tema claro por padrão + escuro manual/sistema
+   ========================================================== */
+:root{
+  --fundo:#ffffff;
+  --texto:#01060c;
+  --titulo:#000000;
+  --acento:#0ea5e9;
+  --acento-claro:#e0f2fe;
+  --roxo:#7c3aed;
+  --roxo-claro:#f5f3ff;
+  --roxo-borda:#ddd6fe;
+  --linha:#e5e7eb;
+  --cinza:#5b6472;
+  --verde:#15803d;
+  --vermelho:#dc2626;
+  --palco:#0f172a;
+  --card:#f8fafc;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --fundo:#0f0c1d;
+    --texto:#e5e7eb;
+    --titulo:#ffffff;
+    --acento:#38bdf8;
+    --acento-claro:#0c2a3d;
+    --roxo:#a78bfa;
+    --roxo-claro:#1a1530;
+    --roxo-borda:#3b2f63;
+    --linha:#2a2150;
+    --cinza:#9ca3af;
+    --verde:#4ade80;
+    --vermelho:#f87171;
+    --palco:#0a0816;
+    --card:#16122a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --fundo:#0f0c1d;
+  --texto:#e5e7eb;
+  --titulo:#ffffff;
+  --acento:#38bdf8;
+  --acento-claro:#0c2a3d;
+  --roxo:#a78bfa;
+  --roxo-claro:#1a1530;
+  --roxo-borda:#3b2f63;
+  --linha:#2a2150;
+  --cinza:#9ca3af;
+  --verde:#4ade80;
+  --vermelho:#f87171;
+  --palco:#0a0816;
+  --card:#16122a;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fundo);color:var(--texto);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+
+.deck{position:fixed;top:0;left:0;right:0;bottom:64px;overflow:hidden;background:var(--fundo)}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:32px 56px 44px;background:var(--fundo);
+       transform:translateX(100%);transition:transform .42s cubic-bezier(.4,0,.2,1);opacity:.0}
+.slide.on{transform:translateX(0);opacity:1}
+.slide.antes{transform:translateX(-100%);opacity:0}
+.slide.capa{display:flex;flex-direction:column;justify-content:safe center;text-align:center;align-items:center}
+.slide.capa > *{max-width:980px}
+
+.logos{display:flex;gap:16px;align-items:center;justify-content:center;margin:0 0 18px}
+.logos .logo{background:#fff;border-radius:12px;padding:8px 14px;display:flex;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.logos .logo img{display:block;height:56px;width:auto}
+.logos .logo.ufpb img{height:96px}
+.logos.pequeno .logo img{height:40px}.logos.pequeno .logo.ufpb img{height:64px}
+
+.kick{display:inline-block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--acento);
+      font-weight:700;margin:0;padding:5px 12px;border-radius:999px;background:var(--acento-claro)}
+h1{font-size:48px;margin:16px 0 12px;line-height:1.12;color:var(--titulo)}
+h2{font-size:34px;margin:10px 0 20px;line-height:1.2;color:var(--titulo)}
+h3{font-size:14px;margin:16px 0 8px;color:var(--roxo);text-transform:uppercase;letter-spacing:.08em}
+p,li{font-size:19px;line-height:1.55}
+ul{margin:6px 0 0 22px;padding:0}
+li{margin-bottom:5px}
+li::marker{color:var(--acento)}
+b{color:var(--titulo)}
+.hint{font-size:14px;color:var(--cinza);line-height:1.5}
+.slide > .kick{display:block;width:fit-content;margin:0 auto}
+.slide > h2{text-align:center}
+.centro{text-align:center}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.box{background:var(--roxo-claro);border:1px solid var(--roxo-borda);border-radius:12px;padding:14px 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--roxo-borda);border-top:4px solid var(--acento);border-radius:10px;padding:12px 14px}
+.card span{display:block;font-size:13px;color:var(--cinza)}
+.card b{display:block;font-size:18px;margin-top:3px;color:var(--titulo)}
+.ok{color:var(--verde)!important} .bad{color:var(--vermelho)!important}
+
+table{border-collapse:collapse;width:100%;font-size:16px;margin-top:8px;background:var(--fundo);color:var(--texto)}
+td,th{border-bottom:1px solid var(--linha);padding:7px 10px;text-align:right}
+th{color:var(--roxo);font-weight:700;border-bottom:2px solid var(--roxo)}
+td:first-child,th:first-child{text-align:left}
+.hl td{background:var(--acento-claro);font-weight:700;color:var(--titulo)}
+
+.formula{display:block;text-align:center;font-size:22px;background:var(--roxo-claro);
+  border:1px solid var(--roxo-borda);border-radius:10px;padding:12px 16px;margin:12px auto;max-width:92%}
+code{font-family:ui-monospace,monospace;color:var(--roxo);font-size:.9em}
+
+/* simulações */
+.sim{margin-top:10px}
+.sim .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.sim .seg button{background:var(--fundo);color:var(--roxo);border:1px solid var(--roxo);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px}
+.sim .seg button.on{background:var(--roxo);color:#fff}
+.stage{background:var(--palco);border-radius:12px;border:1px solid var(--roxo-borda);overflow:hidden;position:relative}
+.stage canvas{width:100%;height:220px;display:block}
+.stage .ctrls{position:absolute;bottom:8px;right:8px;display:flex;gap:6px}
+.stage .ctrls button{font-size:12px;padding:5px 10px}
+
+button{background:var(--acento);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:14px}
+button:hover{filter:brightness(1.07)}
+button.sec{background:var(--fundo);color:var(--roxo);border:1px solid var(--roxo)}
+
+/* navegação */
+.nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--fundo);border-top:2px solid var(--roxo-borda);
+  display:flex;align-items:center;gap:10px;padding:0 16px;z-index:50}
+.nav .barra{height:6px;background:var(--roxo-claro);flex:1;border-radius:6px;overflow:hidden;border:1px solid var(--roxo-borda)}
+.nav .barra i{display:block;height:100%;background:linear-gradient(90deg,var(--acento),var(--roxo));width:0;transition:width .3s}
+.nav .pag{font-size:13px;color:var(--cinza);min-width:52px;text-align:center}
+.nav button{min-width:auto}
+
+@media (max-width:820px){
+  .slide{padding:20px 16px}
+  h1{font-size:32px} h2{font-size:26px}
+  .grid2,.grid3{grid-template-columns:1fr}
+  p,li{font-size:16px}
+}
+
+.quem{display:inline-block;font-size:12px;font-weight:700;color:var(--acento);margin-bottom:4px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--acento-claro);color:var(--acento);margin-left:6px}
+.chart-figure{margin:8px 0 0;background:#fff;border:1px solid var(--linha);border-radius:9px;padding:6px;min-width:0}
+.chart-figure img{display:block;width:100%;max-height:220px;object-fit:contain;background:#fff}
+.chart-figure figcaption{font-size:12px;line-height:1.35;color:#475569;text-align:center;margin-top:4px}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chart-row .chart-figure img{max-height:185px}
+@media (max-width:820px){.chart-row{grid-template-columns:1fr}}
+
+.gallery-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.gallery-tools button,.text-tools button,.stage .ctrls button{font-size:12px;padding:5px 9px}
+.chart-figure{transition:outline .15s,transform .15s;cursor:zoom-in}
+.chart-figure.gallery-active{outline:3px solid var(--acento);transform:translateY(-1px)}
+.chart-figure.gallery-hidden{display:none}
+.chart-figure img{cursor:zoom-in}
+.text-tools{display:flex;gap:6px;align-items:center;margin:6px 0}
+.detail-text{display:none}
+.detail-text.show{display:block}
+#image-modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:1000;display:none;align-items:center;justify-content:center;padding:3vh 3vw}
+#image-modal.open{display:flex}
+#image-modal img{max-width:94vw;max-height:88vh;object-fit:contain;background:#fff;border-radius:8px}
+#image-modal button{position:absolute;top:16px;right:18px}
+.stage:fullscreen{background:#070b16;padding:2vh;display:flex;align-items:center;justify-content:center}
+.stage:fullscreen canvas{height:90vh;width:96vw}
+
+</style>
+<script>
+MathJax = {
+  tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+<!-- 0 CAPA -->
+<section class="slide capa on">
+  <div class="logos"><span class="logo ufpb"><img src="LOGOS/logo_ufpb.png" alt="Logo da UFPB"></span><span class="logo"><img src="LOGOS/logo_ci.png" alt="Logo do Centro de Informática da UFPB"></span></div>
+  <p class="kick">Física Aplicada e Eletromagnetismo · Engenharia de Robôs</p>
+  <h1>VON BONAPARTE</h1>
+  <p style="font-size:22px;margin:0 0 8px;color:var(--cinza)">Análise Eletrostática do Robô</p>
+  <p style="font-size:18px;margin:0 0 28px">Isolamento · Cabos · Energia · ESD · Blindagem</p>
+  <div class="cards" style="max-width:720px;width:100%">
+    <div class="card"><span>Equipe</span><b>Los Hermanos</b></div>
+    <div class="card"><span>Plataforma</span><b>VON BONAPARTE</b></div>
+    <div class="card"><span>Blocos</span><b>5 experimentos</b></div>
+  </div>
+  <p class="hint" style="margin-top:28px">Arthur Napoleão Teixeira Neto · Gabriel Holanda da Silva · Gabriel Oliveira de Moura · Leony Thawan Gomes de Oliveira</p>
+</section>
+
+<!-- 1 CONTEXTO -->
+<section class="slide">
+  <p class="kick">Contextualização</p>
+  <h2>Por que eletrostática no robô?</h2>
+  <div class="grid2">
+    <div>
+      <p>O VON BONAPARTE opera com bateria 2S, drivers BTS7960 e motores DC. Em torno disso existem:</p>
+      <ul>
+        <li>Isolamento fino do enrolamento (verniz + microbolhas)</li>
+        <li>Cabos de potência e sinal próximos</li>
+        <li>Elementos capacitivos nos módulos eletrônicos (valores não identificados)</li>
+        <li>Arestas e parafusos (efeito ponta)</li>
+        <li>Ausência de gaiola de Faraday</li>
+      </ul>
+    </div>
+    <div class="box">
+      <p><b>Pergunta central</b></p>
+      <p style="font-size:20px;margin-top:8px">Onde o campo elétrico se concentra, quanto de energia está armazenada e o que pode gerar descarga parcial ou ESD?</p>
+      <p class="hint" style="margin-top:12px">Modelo de ordem de grandeza + simulação numérica (Laplace 2D).</p>
+      <p class="hint" style="margin-top:10px"><b>MDF:</b> a literatura confirma comportamento dielétrico dependente da umidade e da frequência. Um estudo mediu ε′ entre aproximadamente 1,03 e 1,50 em amostras com 0–8,4% de umidade, entre 6,78 e 40,68 MHz. Esses números não são automaticamente transferíveis ao nosso MDF de 6 mm nem à eletrostática de baixa frequência.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 OBJETIVOS -->
+<section class="slide">
+  <p class="kick">Objetivos</p>
+  <h2>O que vamos mostrar</h2>
+  <div class="grid3">
+    <div class="card"><span>Bloco 1</span><b>Isolamento planar</b><p class="hint" style="margin-top:6px">Verniz + ar em série · sobretensão PWM · mapa Laplace</p></div>
+    <div class="card"><span>Bloco 2</span><b>Cabos (Gauss)</b><p class="hint" style="margin-top:6px">Campo cilíndrico · C' · razão ótima b/a = e</p></div>
+    <div class="card"><span>Bloco 3</span><b>Energia capacitiva</b><p class="hint" style="margin-top:6px">Ue, pré-carga RC e descarga segura</p></div>
+    <div class="card"><span>Bloco 4</span><b>Efeito ponta & ESD</b><p class="hint" style="margin-top:6px">Amplificação · energia de pulso · distância de arco</p></div>
+    <div class="card"><span>Bloco 5</span><b>Blindagem</b><p class="hint" style="margin-top:6px">Gaiola fechada vs abertura (proposta)</p></div>
+    <div class="card"><span>Fechamento</span><b>Recomendações</b><p class="hint" style="margin-top:6px">Medições prioritárias e melhorias</p></div>
+  </div>
+</section>
+
+<!-- 3 PARÂMETROS -->
+<section class="slide">
+  <p class="kick">Inventário</p>
+  <h2>Parâmetros de referência</h2>
+  <table>
+    <tr><th>Grandeza</th><th>Valor</th><th>Classificação</th></tr>
+    <tr><td>Bateria 2S (nominal / máxima)</td><td>7,4 V / 8,4 V</td><td>A</td></tr>
+    <tr><td>Tensão lógica</td><td>5,0 V</td><td>A</td></tr>
+    <tr><td>Tensão nominal motor</td><td>6,0 V</td><td>A</td></tr>
+    <tr><td>Espessura verniz (fio esmaltado)</td><td>50 µm</td><td>D</td></tr>
+    <tr><td>Fenolite cobreado</td><td>Trilhas de cobre; substrato fenolítico</td><td>A</td></tr>
+    <tr><td>Isolamento externo dos cabos</td><td>Fita isolante preta comum</td><td>A</td></tr>
+    <tr><td>Permissividade da fita / fenolite</td><td>Não identificada</td><td>E</td></tr>
+    <tr><td>Capacitância dos módulos BTS7960</td><td>Não confirmada / não medida</td><td>E</td></tr>
+    <tr><td>MDF estrutural (6 mm)</td><td>εr depende de umidade e frequência</td><td>C/E</td></tr>
+    <tr><td>Rigidez dielétrica do ar</td><td>3×10<sup>6</sup> V/m</td><td>C</td></tr>
+  </table>
+  <p class="hint" style="margin-top:12px">A = informado/observado pela equipe · B = datasheet · C = literatura · D = cenário hipotético · E = não identificado ou não medido.</p>
+</section>
+
+<!-- 4 BLOCO 1 -->
+<section class="slide">
+  <p class="kick">Bloco 1 · Isolamento planar</p>
+  <h2>Verniz + ar em série</h2>
+  <div class="grid2">
+    <div>
+      <p>Modelo de duas camadas em série sob tensão do motor:</p>
+      <div class="formula">
+        \[ E_{\mathrm{ar}} = \dfrac{V_0}{d_{\mathrm{ar}} + d_{\mathrm{v}}(\varepsilon_{r,\mathrm{ar}}/\varepsilon_{r,\mathrm{v}})} \]
+      </div>
+      <table>
+        <tr><th>Camada</th><th>E (V/m)</th></tr>
+        <tr class="hl"><td>Ar (100 µm)</td><td>5,25×10<sup>4</sup></td></tr>
+        <tr><td>Verniz (50 µm)</td><td>1,50×10<sup>4</sup></td></tr>
+      </table>
+      <p class="hint" style="margin-top:8px">Razão E<sub>ar</sub>/E<sub>verniz</sub> ≈ 3,5 — campo maior no menor ε<sub>r</sub>.</p>
+    </div>
+    <div>
+      <div class="stage"><canvas id="c1" width="640" height="280"></canvas></div>
+      <p class="hint centro" style="margin-top:6px">Animação: perfil conceitual de V(x) e E(x). A figura abaixo é o resultado salvo pelo Python.</p>
+      <figure class="chart-figure"><img src="GRAFICOS/bloco1_1A_perfil_motor.png" alt="Gráfico do perfil de potencial e campo no isolamento do motor"><figcaption>Experimento 1A — perfil do potencial e do campo no isolamento</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 5 BLOCO 1B -->
+<section class="slide">
+  <p class="kick">Bloco 1 · Sobretensão PWM</p>
+  <h2>Quanto o PWM estressa o isolamento?</h2>
+  <div class="grid2">
+    <div>
+      <p>Cenários de sobretensão solicitados no roteiro (não medidos no robô):</p>
+      <table>
+        <tr><th>Fator</th><th>E<sub>ar</sub> (V/m)</th><th>Status</th></tr>
+        <tr><td>1,0× (6 V)</td><td>5,25×10<sup>4</sup></td><td class="ok">OK</td></tr>
+        <tr><td>1,5×</td><td>7,87×10<sup>4</sup></td><td class="ok">OK</td></tr>
+        <tr><td>2,0×</td><td>1,05×10<sup>5</sup></td><td class="ok">OK</td></tr>
+        <tr><td>2,5×</td><td>1,31×10<sup>5</sup></td><td class="ok">OK</td></tr>
+      </table>
+      <p class="hint" style="margin-top:10px">Neste cenário idealizado, os valores ficam abaixo de 3×10<sup>6</sup> V/m. Isso não certifica o isolamento real: as espessuras internas não foram medidas.</p>
+    </div>
+    <div>
+      <figure class="chart-figure"><img src="GRAFICOS/bloco1_1B_sobretensao.png" alt="Gráfico da sobretensão PWM no campo elétrico do ar"><figcaption>Experimento 1B — aumento do campo com o fator de sobretensão</figcaption></figure>
+      <figure class="chart-figure"><img src="GRAFICOS/bloco1_1C_laplace_2d.png" alt="Mapa 2D de potencial e linhas de campo na ranhura"><figcaption>Experimento 1C — mapa de potencial e campo elétrico por diferenças finitas</figcaption></figure>
+      <p class="hint">Leitura: a curva cresce com a tensão, mas os cenários calculados permanecem abaixo da referência de ruptura adotada. Isso não substitui ensaio do isolamento real.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 BLOCO 2 -->
+<section class="slide">
+  <p class="kick">Bloco 2 · Simetria cilíndrica</p>
+  <h2>Cabos e campo radial</h2>
+  <div class="grid2">
+    <div>
+      <p>Modelo coaxial idealizado (ordem de grandeza — cabos reais não são coaxiais):</p>
+      <div class="formula">
+        \[ E(r)=\dfrac{V_0}{r\ln(b/a)}\qquad C'=\dfrac{2\pi\varepsilon_0\varepsilon_r}{\ln(b/a)} \]
+      </div>
+      <ul>
+        <li>E máximo na superfície do condutor interno</li>
+        <li>Corrente capacitiva de modo comum ∝ C' · dV/dt</li>
+        <li>Razão que minimiza E(a) com b fixo: <b>b/a = e ≈ 2,718</b></li>
+      </ul>
+    </div>
+    <div>
+      <div class="stage"><canvas id="c2" width="640" height="280"></canvas></div>
+      <div class="sim">
+        <div class="seg" id="seg-ba">
+          <button data-r="1.8">b/a = 1,8</button>
+          <button data-r="2.718" class="on">b/a = e</button>
+          <button data-r="4.0">b/a = 4</button>
+        </div>
+      </div>
+      <p class="hint centro">Simulação interativa do campo radial.</p>
+      <div class="chart-row">
+        <figure class="chart-figure"><img src="GRAFICOS/bloco2_2A_perfis_cabo.png" alt="Perfis radiais de potencial e campo no cabo"><figcaption>2A — V(r) e E(r)</figcaption></figure>
+        <figure class="chart-figure"><img src="GRAFICOS/bloco2_2C_otimizacao.png" alt="Otimização da razão geométrica b sobre a"><figcaption>2C — mínimo em b/a ≈ e</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 BLOCO 3 -->
+<section class="slide">
+  <p class="kick">Bloco 3 · Energia</p>
+  <h2>Capacitância e pré-carga</h2>
+  <div class="grid3">
+    <div class="card">
+      <span>Energia armazenada</span>
+      <b>depende de C</b>
+      <p class="hint" style="margin-top:6px">C = variável de cenário @ 8,4 V<br>\(U_e=\tfrac12 C V^2\)</p>
+    </div>
+    <div class="card">
+      <span>Pré-carga RC</span>
+      <b>R variável</b>
+      <p class="hint" style="margin-top:6px">0,1 / 1 / 10 / 47 Ω<br>τ = R C define o pico de corrente</p>
+    </div>
+    <div class="card">
+      <span>Descarga</span>
+      <b>V &lt; 12 V</b>
+      <p class="hint" style="margin-top:6px">Após desligamento o requisito de tensão residual já é atendido no cenário base</p>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px;align-items:center">
+    <div class="box">
+      <p><b>Atenção de engenharia:</b> não identificamos nem medimos a capacitância dos módulos BTS7960. O valor de 100 µF aparece somente como cenário matemático para ilustrar o transiente RC; não é uma característica confirmada do driver.</p>
+      <p class="hint">O gráfico mostra a carga do capacitor e a corrente transitória para resistências diferentes; não é uma medição dos drivers.</p>
+    </div>
+    <figure class="chart-figure"><img src="GRAFICOS/bloco3_3B_pre_carga.png" alt="Gráfico do transiente de pré-carga e corrente"><figcaption>Experimento 3B — transiente RC e corrente de inrush</figcaption></figure>
+  </div>
+</section>
+
+<!-- 8 BLOCO 4 -->
+<section class="slide">
+  <p class="kick">Bloco 4 · Efeito ponta</p>
+  <h2>Efeito ponta e descarga eletrostática (ESD)</h2>
+  <div class="grid2">
+    <div>
+      <div class="formula">
+        \[ \dfrac{E_{\mathrm{ponta}}}{E_{\mathrm{corpo}}} \approx \dfrac{R_{\mathrm{eq}}}{r_{\mathrm{ponta}}} \]
+      </div>
+      <ul>
+        <li>Arestas e parafusos → fator ~10²</li>
+        <li>ESD = descarga eletrostática: carga acumulada passa rapidamente entre corpos com potenciais diferentes</li>
+        <li>Energia de pulso: µJ a centenas de µJ</li>
+        <li>Distância de arco ≈ V / E<sub>rup</sub></li>
+      </ul>
+      <p class="hint" style="margin-top:8px">ESD (*Electrostatic Discharge*) é a transferência rápida de carga entre corpos em potenciais diferentes. Os valores do gráfico são cenários didáticos; não medimos descarga no robô.</p>
+    </div>
+    <div>
+      <div class="stage"><canvas id="c4" width="640" height="280"></canvas></div>
+      <p class="hint centro" style="margin-top:6px">Campo densificado na ponta — visualização qualitativa.</p>
+      <div class="chart-row">
+        <figure class="chart-figure"><img src="GRAFICOS/bloco4_4A_efeito_ponta.png" alt="Gráfico do efeito ponta no campo elétrico"><figcaption>4A — efeito ponta</figcaption></figure>
+        <figure class="chart-figure"><img src="GRAFICOS/bloco4_4B_esd.png" alt="Gráfico da distância de arco e energia ESD"><figcaption>4B — cenários de ESD</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 BLOCO 5 -->
+<section class="slide">
+  <p class="kick">Bloco 5 · Blindagem</p>
+  <h2>Gaiola de Faraday (proposta)</h2>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li><b>Fechada e aterrada</b> → campo interno nulo</li>
+        <li><b>Fechada e isolada</b> → também protege o interior</li>
+        <li><b>Com abertura</b> → o campo externo entra localmente pela abertura</li>
+      </ul>
+      <div class="box" style="margin-top:14px">
+        <p>A gaiola <b>não existe</b> no robô atual. É uma proposta de melhoria. As linhas de campo mostram a direção de E; no caso aberto, o campo entra pela abertura e se enfraquece no interior.</p>
+      </div>
+    </div>
+    <div>
+      <div class="stage"><canvas id="c5" width="640" height="280"></canvas></div>
+      <p id="cage-metric" class="hint" style="margin-top:8px">Mapa numérico de potencial e campo elétrico.</p>
+      <figure class="chart-figure"><img src="GRAFICOS/bloco5_5A_blindagem.png" alt="Comparação numérica da blindagem eletrostática nos três cenários"><figcaption>Gráfico Python: potencial e vetores do campo nos três cenários</figcaption></figure>
+      <div class="sim">
+        <div class="seg" id="seg-cage">
+          <button data-m="ground" class="on">Aterrada</button>
+          <button data-m="float">Fechada isolada</button>
+          <button data-m="open">Com abertura</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 QUESTÕES -->
+<section class="slide">
+  <p class="kick">Arguição</p>
+  <h2>Questões obrigatórias — síntese</h2>
+  <div class="grid2">
+    <div class="box">
+      <span class="quem">1 · V vs E</span>
+      <p>Potencial é escalar; \(\vec{E}=-\nabla V\). Interior de condutor em equilíbrio: E = 0 mesmo com V alto.</p>
+    </div>
+    <div class="box">
+      <span class="quem">2 · Perpendicularidade</span>
+      <p>Linhas de E são normais às equipotenciais por definição do gradiente.</p>
+    </div>
+    <div class="box">
+      <span class="quem">3 · Menor ε<sub>r</sub></span>
+      <p>Continuidade de D<sub>n</sub> ⇒ E maior no ar (menor ε<sub>r</sub>).</p>
+    </div>
+    <div class="box">
+      <span class="quem">4 · Microbolhas</span>
+      <p>E<sub>rup,ar</sub> ≪ E<sub>rup,verniz</sub> → risco de descarga parcial no ar.</p>
+    </div>
+    <div class="box">
+      <span class="quem">5 · Aterrada vs flutuante</span>
+      <p>Uma casca condutora fechada protege o interior mesmo sem aterramento, desde que não haja carga dentro. O aterramento fixa o potencial e permite troca de cargas; não é requisito para a blindagem eletrostática ideal.</p>
+    </div>
+    <div class="box">
+      <span class="quem">6 · Impacto prático</span>
+      <p>Desacoplamento, layout de cabos, protocolo ESD e blindagem seletiva.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 RECOMENDAÇÕES -->
+<section class="slide">
+  <p class="kick">Engenharia</p>
+  <h2>Recomendações</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Imediato</h3>
+      <ul>
+        <li>Identificar capacitores nos BTS7960</li>
+        <li>Medir diâmetros e isolantes dos cabos</li>
+        <li>Verificar continuidade metálica do chassi</li>
+        <li>Protocolo antiestático em laboratório</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Evolutivo</h3>
+      <ul>
+        <li>Reforçar desacoplamento junto aos drivers</li>
+        <li>Organizar / blindar cabos de sinal</li>
+        <li>Avaliar gaiola leve no 2º nível</li>
+        <li>Reavaliar números após medições (classe E → A)</li>
+      </ul>
+    </div>
+  </div>
+  <p class="hint centro" style="margin-top:18px">Código modular em Python: <code>dados_experimento.py</code> · <code>fisica.py</code> · <code>blocoN_*.py</code> · <code>main.py</code></p>
+</section>
+
+<!-- 12 CONCLUSÃO -->
+<section class="slide">
+  <p class="kick">Conclusão</p>
+  <h2>Em resumo</h2>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li>No modelo em série, o campo no ar é maior que no verniz (razão ≈ ε<sub>r,verniz</sub>/ε<sub>r,ar</sub>)</li>
+        <li>No cenário 2,5×, E calculado fica abaixo do valor de referência do ar</li>
+        <li>Modelo coaxial dá ordem de grandeza de C' e E<sub>max</sub></li>
+        <li>Energia capacitiva depende de C real, ainda desconhecida</li>
+        <li>Efeito ponta e ESD são riscos a controlar, não números medidos</li>
+        <li>Invólucro condutor fechado pode reduzir a influência de campos externos</li>
+      </ul>
+    </div>
+    <div class="box">
+      <p><b>Mensagem final</b></p>
+      <p style="font-size:20px;margin-top:10px">O modelo e a simulação definem onde medir e o que melhorar <b>antes</b> de novas iterações do hardware.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 OBRIGADO -->
+<section class="slide capa">
+  <div class="logos pequeno"><span class="logo ufpb"><img src="LOGOS/logo_ufpb.png" alt="Logo da UFPB"></span><span class="logo"><img src="LOGOS/logo_ci.png" alt="Logo do Centro de Informática da UFPB"></span></div>
+  <p class="kick">Fim</p>
+  <h1>Perguntas?</h1>
+  <p style="font-size:20px;margin:12px 0 28px;color:var(--cinza)">VON BONAPARTE · Análise Eletrostática</p>
+  <p class="hint">Arthur Napoleão Teixeira Neto · Gabriel Holanda da Silva<br>
+  Gabriel Oliveira de Moura · Leony Thawan Gomes de Oliveira</p>
+  <p class="hint" style="margin-top:20px">Los Hermanos · Engenharia de Robôs · UFPB / CI</p>
+</section>
+
+</div>
+
+<div id="image-modal" aria-label="Visualizador de imagem"><button type="button" id="image-modal-close">Fechar ✕</button><img alt="Gráfico ampliado"></div>
+
+<nav class="nav">
+  <button class="sec" id="anterior">← Anterior</button>
+  <div class="barra"><i id="barra"></i></div>
+  <span class="pag" id="pag">1 / 14</span>
+  <button class="sec" id="tema" title="Alternar tema">☾ Escuro</button>
+  <button id="proximo">Próximo →</button>
+</nav>
+
+<script>
+/* ========== navegação de slides ========== */
+const slides = [...document.querySelectorAll('.slide')];
+let idx = 0;
+const barra = document.getElementById('barra');
+const pag = document.getElementById('pag');
+
+function show(i){
+  const n = slides.length;
+  i = Math.max(0, Math.min(n-1, i));
+  slides.forEach((s,k)=>{
+    s.classList.remove('on','antes');
+    if(k < i) s.classList.add('antes');
+    if(k === i) s.classList.add('on');
+  });
+  idx = i;
+  barra.style.width = ((i+1)/n*100)+'%';
+  pag.textContent = (i+1)+' / '+n;
+  // re-render canvases of visible slide
+  requestAnimationFrame(()=>drawVisible());
+}
+document.getElementById('anterior').onclick = ()=>show(idx-1);
+document.getElementById('proximo').onclick = ()=>show(idx+1);
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){ e.preventDefault(); show(idx+1); }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); show(idx-1); }
+  if(e.key==='Home') show(0);
+  if(e.key==='End') show(slides.length-1);
+});
+
+/* ========== tema ========== */
+const root = document.documentElement;
+const btnTema = document.getElementById('tema');
+function applyTema(t){
+  if(t==='dark'){ root.setAttribute('data-theme','dark'); btnTema.textContent='☀ Claro'; }
+  else { root.setAttribute('data-theme','light'); btnTema.textContent='☾ Escuro'; }
+  localStorage.setItem('vb-tema', t);
+  drawVisible();
+}
+btnTema.onclick = ()=>{
+  const cur = root.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
+  applyTema(cur);
+};
+(function(){
+  const saved = localStorage.getItem('vb-tema');
+  if(saved) applyTema(saved);
+  else if(window.matchMedia('(prefers-color-scheme: dark)').matches) applyTema('dark');
+})();
+
+/* ========== util canvas ========== */
+function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function resizeCanvas(c){
+  const r = c.getBoundingClientRect();
+  const dpr = window.devicePixelRatio||1;
+  c.width = Math.max(1, Math.floor(r.width*dpr));
+  c.height = Math.max(1, Math.floor(r.height*dpr));
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return ctx;
+}
+
+/* --- Bloco 1: perfil planar --- */
+function drawPlanar(){
+  const c = document.getElementById('c1'); if(!c) return;
+  const ctx = resizeCanvas(c);
+  const W = c.clientWidth, H = c.clientHeight;
+  ctx.clearRect(0,0,W,H);
+  // background already stage
+  const pad = 36;
+  const mid = W*0.42;
+  // regions
+  ctx.fillStyle = 'rgba(56,189,248,0.15)';
+  ctx.fillRect(pad, pad, mid-pad, H-2*pad);
+  ctx.fillStyle = 'rgba(167,139,250,0.18)';
+  ctx.fillRect(mid, pad, W-pad-mid, H-2*pad);
+  // labels
+  ctx.fillStyle = css('--texto') || '#e5e7eb';
+  ctx.font = '13px system-ui';
+  ctx.fillText('ar', pad+12, pad+18);
+  ctx.fillText('verniz', mid+12, pad+18);
+  // V profile (higher slope in air conceptually inverted for E)
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  const y0 = H-pad, y1 = pad+20;
+  // V decreases more steeply in air (higher E)
+  ctx.moveTo(pad, y0);
+  ctx.lineTo(mid, y1 + (y0-y1)*0.35);
+  ctx.lineTo(W-pad, y1);
+  ctx.stroke();
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillText('V(x)', W-pad-40, y1+14);
+  // E bars
+  const eAr = 0.72, eVe = 0.72/3.5;
+  ctx.fillStyle = 'rgba(248,113,113,0.75)';
+  ctx.fillRect(pad+30, H*0.55, 28, -H*0.35*eAr);
+  ctx.fillStyle = 'rgba(74,222,128,0.7)';
+  ctx.fillRect(mid+40, H*0.55, 28, -H*0.35*eVe);
+  ctx.fillStyle = css('--texto')||'#e5e7eb';
+  ctx.font = '12px system-ui';
+  ctx.fillText('E_ar', pad+26, H*0.55+14);
+  ctx.fillText('E_v', mid+40, H*0.55+14);
+}
+
+/* --- Bloco 2: coaxial --- */
+let baRatio = 2.718;
+function drawCoax(){
+  const c = document.getElementById('c2'); if(!c) return;
+  const ctx = resizeCanvas(c);
+  const W = c.clientWidth, H = c.clientHeight;
+  ctx.clearRect(0,0,W,H);
+  const cx = W*0.42, cy = H*0.5;
+  const b = Math.min(W,H)*0.38;
+  const a = b / baRatio;
+  // field lines
+  const n = 16;
+  for(let i=0;i<n;i++){
+    const ang = (i/n)*Math.PI*2;
+    const g = ctx.createLinearGradient(cx+a*Math.cos(ang), cy+a*Math.sin(ang), cx+b*Math.cos(ang), cy+b*Math.sin(ang));
+    g.addColorStop(0,'rgba(56,189,248,0.95)');
+    g.addColorStop(1,'rgba(56,189,248,0.05)');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx+a*Math.cos(ang), cy+a*Math.sin(ang));
+    ctx.lineTo(cx+b*Math.cos(ang), cy+b*Math.sin(ang));
+    ctx.stroke();
+  }
+  // rings
+  ctx.strokeStyle = 'rgba(167,139,250,0.7)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx,cy,b,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle = '#0ea5e9';
+  ctx.beginPath(); ctx.arc(cx,cy,a,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = css('--texto')||'#e5e7eb';
+  ctx.font = '12px system-ui';
+  ctx.fillText('a', cx+a*0.55, cy-6);
+  ctx.fillText('b', cx+b*0.72, cy-6);
+  ctx.fillText('b/a = '+baRatio.toFixed(3), W*0.68, H*0.28);
+  ctx.fillText('E ∝ 1/r', W*0.68, H*0.28+18);
+}
+document.getElementById('seg-ba')?.addEventListener('click', e=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  document.querySelectorAll('#seg-ba button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  baRatio = parseFloat(btn.dataset.r);
+  drawCoax();
+});
+
+/* --- Bloco 4: ponta --- */
+function drawTip(){
+  const c = document.getElementById('c4'); if(!c) return;
+  const ctx = resizeCanvas(c);
+  const W = c.clientWidth, H = c.clientHeight;
+  ctx.clearRect(0,0,W,H);
+  const baseY = H*0.78, tipX = W*0.42, tipY = H*0.22;
+  // body
+  ctx.fillStyle = 'rgba(148,163,184,0.9)';
+  ctx.beginPath();
+  ctx.moveTo(tipX-40, baseY);
+  ctx.lineTo(tipX-18, H*0.48);
+  ctx.lineTo(tipX, tipY);
+  ctx.lineTo(tipX+18, H*0.48);
+  ctx.lineTo(tipX+40, baseY);
+  ctx.closePath(); ctx.fill();
+  // field lines denser near tip
+  for(let i=-10;i<=10;i++){
+    const ang = -Math.PI/2 + i*0.11;
+    const len = 70 + Math.abs(i)*6;
+    const g = ctx.createLinearGradient(tipX, tipY, tipX+Math.cos(ang)*len, tipY+Math.sin(ang)*len);
+    g.addColorStop(0,'rgba(251,191,36,0.95)');
+    g.addColorStop(1,'rgba(251,191,36,0.0)');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(tipX+Math.cos(ang)*4, tipY+Math.sin(ang)*4);
+    ctx.lineTo(tipX+Math.cos(ang)*len, tipY+Math.sin(ang)*len);
+    ctx.stroke();
+  }
+  ctx.fillStyle = css('--texto')||'#e5e7eb';
+  ctx.font = '13px system-ui';
+  ctx.fillText('E amplificado na ponta', W*0.58, H*0.3);
+}
+
+/* --- Bloco 5: gaiola — solução numérica 2D de Laplace --- */
+let cageMode = 'ground';
+const cageCache = new Map();
+const CAGE_NX = 151, CAGE_NY = 91, CAGE_TH = 2, CAGE_VEXT = 20;
+const CAGE = {x0:47, x1:103, y0:22, y1:68, gap0:40, gap1:50};
+
+// Só a parede condutora é "casca". A cavidade é região livre (resolvida por Laplace).
+function cageIsWall(i,j,mode){
+  const {x0,x1,y0,y1,gap0,gap1}=CAGE, th=CAGE_TH;
+  if(i<x0||i>x1||j<y0||j>y1) return false;
+  if(!(i<=x0+th||i>=x1-th||j<=y0+th||j>=y1-th)) return false;
+  if(mode==='open' && i<=x0+th && j>=gap0 && j<=gap1) return false;
+  return true;
+}
+// Sobre-relaxação sucessiva (SOR) para a equação de Laplace de 5 pontos.
+function relaxCage(v,fixed){
+  const nx=CAGE_NX, ny=CAGE_NY, w=1.9; let it=0, delta=0;
+  for(let k=0;k<20000;k++){
+    delta=0;
+    for(let j=1;j<ny-1;j++) for(let i=1;i<nx-1;i++) if(!fixed[j][i]){
+      const gs=0.25*(v[j][i-1]+v[j][i+1]+v[j-1][i]+v[j+1][i]);
+      const nv=v[j][i]+w*(gs-v[j][i]); const d=Math.abs(nv-v[j][i]);
+      if(d>delta) delta=d; v[j][i]=nv;
+    }
+    it=k+1; if(delta<1e-7) break;
+  }
+  return {it,delta};
+}
+// Campo externo: borda esquerda em vext, demais bordas em 0 V; casca em vshell.
+function cageField(mode,vext,vshell){
+  const nx=CAGE_NX, ny=CAGE_NY;
+  const v=Array.from({length:ny},()=>new Float64Array(nx));
+  const fixed=Array.from({length:ny},()=>new Uint8Array(nx));
+  for(let j=0;j<ny;j++){ v[j][0]=vext; fixed[j][0]=1; v[j][nx-1]=0; fixed[j][nx-1]=1; }
+  for(let i=0;i<nx;i++){ v[0][i]=0; v[ny-1][i]=0; fixed[0][i]=1; fixed[ny-1][i]=1; }
+  for(let j=CAGE.y0;j<=CAGE.y1;j++) for(let i=CAGE.x0;i<=CAGE.x1;i++)
+    if(cageIsWall(i,j,mode)){ v[j][i]=vshell; fixed[j][i]=1; }
+  return {v,info:relaxCage(v,fixed)};
+}
+// Fluxo discreto (∝ carga líquida) através da casca: Σ (V_casca − V_vizinho).
+function cageShellCharge(v,mode){
+  let q=0; const nb=[[0,1],[0,-1],[1,0],[-1,0]];
+  for(let j=CAGE.y0;j<=CAGE.y1;j++) for(let i=CAGE.x0;i<=CAGE.x1;i++) if(cageIsWall(i,j,mode)){
+    for(const [dj,di] of nb){ const jj=j+dj, ii=i+di; if(!cageIsWall(ii,jj,mode)) q+=v[j][i]-v[jj][ii]; }
+  }
+  return q;
+}
+function solveCage(mode){
+  const nx=CAGE_NX, ny=CAGE_NY;
+  let v, info, vshell=0;
+  if(mode==='float'){
+    // Casca isolada e neutra: potencial desconhecido Vs tal que a carga líquida seja nula.
+    // Por linearidade: V = V_a (casca em 0 V, campo externo) + Vs·V_b (casca em 1 V, sem campo externo).
+    const A=cageField(mode,CAGE_VEXT,0), B=cageField(mode,0,1);
+    vshell=-cageShellCharge(A.v,mode)/cageShellCharge(B.v,mode);
+    v=A.v; for(let j=0;j<ny;j++) for(let i=0;i<nx;i++) v[j][i]+=vshell*B.v[j][i];
+    info={it:A.info.it+B.info.it, delta:Math.max(A.info.delta,B.info.delta)};
+  } else {
+    // Aterrada (e com abertura, também aterrada): casca fixa em 0 V.
+    const A=cageField(mode,CAGE_VEXT,0); v=A.v; info=A.info;
+  }
+  return {v,nx,ny,iterations:info.it,delta:info.delta,vshell,qres:cageShellCharge(v,mode)};
+}
+function drawCage(){
+  const c=document.getElementById('c5'); if(!c) return;
+  const ctx=resizeCanvas(c), W=c.clientWidth, H=c.clientHeight;
+  if(!cageCache.has(cageMode)) cageCache.set(cageMode, solveCage(cageMode));
+  const data=cageCache.get(cageMode), {v,nx,ny}=data, {x0,x1,y0,y1,gap0,gap1}=CAGE, th=CAGE_TH;
+  const E0=CAGE_VEXT/(nx-1);   // campo externo médio, V por célula de grade
+  ctx.clearRect(0,0,W,H);
+  const pad={l:18,r:18,t:18,b:28}, sx=(W-pad.l-pad.r)/nx, sy=(H-pad.t-pad.b)/ny;
+  const cw=Math.ceil(sx)+1,ch=Math.ceil(sy)+1;
+  // Mapa de potencial: azul (0 V) → claro (10 V) → vermelho (20 V).
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){
+    const q=Math.max(-1,Math.min(1,(v[j][i]-CAGE_VEXT/2)/(CAGE_VEXT/2)));
+    let r,g,b;
+    if(q<0){ const a=-q; r=Math.round(238-190*a);g=Math.round(242-105*a);b=255; }
+    else { const a=q; r=255;g=Math.round(242-150*a);b=Math.round(238-190*a); }
+    ctx.fillStyle=`rgb(${r},${g},${b})`;
+    ctx.fillRect(pad.l+i*sx,pad.t+j*sy,cw,ch);
+  }
+  // Equipotenciais (segmentos interpolados entre nós vizinhos).
+  ctx.strokeStyle='rgba(15,23,42,.40)';ctx.lineWidth=.7;
+  for(let level=2;level<=18;level+=2){
+    for(let j=0;j<ny-1;j++) for(let i=0;i<nx-1;i++){
+      const a=v[j][i]-level,b=v[j][i+1]-level,d=v[j+1][i]-level,e=v[j+1][i+1]-level;
+      const pts=[];
+      if(a*b<0) pts.push([i+Math.abs(a)/(Math.abs(a)+Math.abs(b)),j]);
+      if(a*d<0) pts.push([i,j+Math.abs(a)/(Math.abs(a)+Math.abs(d))]);
+      if(b*e<0) pts.push([i+1,j+Math.abs(b)/(Math.abs(b)+Math.abs(e))]);
+      if(d*e<0) pts.push([i+Math.abs(d)/(Math.abs(d)+Math.abs(e)),j+1]);
+      if(pts.length>=2){ctx.beginPath();ctx.moveTo(pad.l+pts[0][0]*sx,pad.t+pts[0][1]*sy);ctx.lineTo(pad.l+pts[1][0]*sx,pad.t+pts[1][1]*sy);ctx.stroke();}
+    }
+  }
+  // Casca metálica: pintada nó a nó, então a abertura aparece como lacuna real.
+  ctx.fillStyle='#475569';
+  for(let j=y0;j<=y1;j++) for(let i=x0;i<=x1;i++) if(cageIsWall(i,j,cageMode)) ctx.fillRect(pad.l+i*sx,pad.t+j*sy,cw,ch);
+  if(cageMode==='open'){
+    ctx.fillStyle='#0f172a';ctx.font='10px system-ui';ctx.textAlign='right';
+    ctx.fillText('abertura',pad.l+(x0-3)*sx,pad.t+((gap0+gap1)/2+1)*sy);ctx.textAlign='left';
+  }
+  // Região protegida e placa eletrônica de referência (apenas ilustração).
+  ctx.fillStyle='rgba(15,23,42,.78)';ctx.fillRect(pad.l+67*sx,pad.t+41*sy,16*sx,7*sy);
+  ctx.fillStyle='#0f172a';ctx.font='10px system-ui';ctx.fillText('eletrônica',pad.l+68*sx,pad.t+39*sy);
+  // Linhas de campo: integração RK4 de E=-grad(V); param. ao encontrar a casca, borda ou campo nulo.
+  const fieldAt=(x,y)=>{
+    const i=Math.max(1,Math.min(nx-2,Math.round(x))), j=Math.max(1,Math.min(ny-2,Math.round(y)));
+    const ex=-(v[j][i+1]-v[j][i-1])*0.5, ey=-(v[j+1][i]-v[j-1][i])*0.5;
+    const m=Math.hypot(ex,ey); return m<1e-9?[0,0,0]:[ex/m,ey/m,m];
+  };
+  ctx.save(); ctx.lineWidth=1.2; ctx.strokeStyle='rgba(15,23,42,.88)'; ctx.setLineDash([]);
+  const seeds=[];
+  for(let sj=7;sj<ny-7;sj+=9) seeds.push([3,sj]);                          // entram pela borda esquerda
+  if(cageMode==='open') for(let sj=gap0+1;sj<gap1;sj+=3) seeds.push([x0-4,sj]); // reforço ao redor da abertura
+  if(cageMode==='float') for(let sj=y0+4;sj<y1-3;sj+=8) seeds.push([x1+2,sj]);  // saem da face direita da casca isolada
+  for(const [sx0,sy0] of seeds){
+    let x=sx0,y=sy0; ctx.beginPath(); ctx.moveTo(pad.l+x*sx,pad.t+y*sy);
+    for(let step=0;step<700;step++){
+      const f1=fieldAt(x,y); if(f1[2]<1e-4*E0) break;
+      const f2=fieldAt(x+f1[0]*.25,y+f1[1]*.25), f3=fieldAt(x+f2[0]*.25,y+f2[1]*.25), f4=fieldAt(x+f3[0]*.5,y+f3[1]*.5);
+      const ux=(f1[0]+2*f2[0]+2*f3[0]+f4[0])/6, uy=(f1[1]+2*f2[1]+2*f3[1]+f4[1])/6;
+      const xn=x+ux*.35, yn=y+uy*.35;
+      if(xn<1||xn>nx-2||yn<1||yn>ny-2||cageIsWall(Math.round(xn),Math.round(yn),cageMode)) break;
+      x=xn;y=yn;ctx.lineTo(pad.l+x*sx,pad.t+y*sy);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+  // Setas de E amostradas (comprimento fixo; opacidade ∝ |E|), fora da casca.
+  ctx.strokeStyle='#111827';ctx.fillStyle='#111827';ctx.lineWidth=1;
+  for(let j=8;j<ny-8;j+=10) for(let i=8;i<nx-8;i+=11){
+    if(cageIsWall(i,j,cageMode)) continue;
+    const ex=-(v[j][i+1]-v[j][i-1])*0.5, ey=-(v[j+1][i]-v[j-1][i])*0.5;
+    const m=Math.hypot(ex,ey); if(m<2e-3*E0) continue;
+    ctx.globalAlpha=Math.min(1,.3+m/E0);
+    const ux=ex/m,uy=ey/m,L=6,px=pad.l+i*sx,py=pad.t+j*sy;
+    ctx.beginPath();ctx.moveTo(px-ux*L*.5,py-uy*L*.5);ctx.lineTo(px+ux*L*.5,py+uy*L*.5);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(px+ux*L*.5,py+uy*L*.5);ctx.lineTo(px+ux*L*.5-ux*3-uy*2,py+uy*L*.5-uy*3+ux*2);ctx.lineTo(px+ux*L*.5-ux*3+uy*2,py+uy*L*.5-uy*3-ux*2);ctx.closePath();ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  ctx.fillStyle=css('--texto')||'#e5e7eb';ctx.font='11px system-ui';
+  ctx.fillText('V: azul 0 V → vermelho 20 V  ·  linhas e setas: direção de E  ·  cinza: casca',pad.l,H-7);
+  const metric=document.getElementById('cage-metric');
+  if(metric){
+    let sum=0,n=0;
+    for(let j=y0+th+1;j<y1-th;j++) for(let i=x0+th+1;i<x1-th;i++){
+      const ex=-(v[j][i+1]-v[j][i-1])*0.5, ey=-(v[j+1][i]-v[j-1][i])*0.5; sum+=Math.hypot(ex,ey);n++;
+    }
+    const razao=(n?sum/n:0)/E0;
+    const desc={
+      ground:'Casca fechada aterrada (0 V): as linhas de campo terminam na casca e o interior fica com E ≈ 0.',
+      float:'Casca fechada isolada e neutra: assume o potencial que zera a carga líquida e o interior também fica com E ≈ 0.',
+      open:'Casca aterrada com abertura lateral: as linhas atravessam a abertura e o campo penetra, enfraquecido, na cavidade.'
+    }[cageMode];
+    metric.textContent=`${desc}  |  potencial da casca: ${data.vshell.toFixed(2)} V; |E| médio na cavidade = ${razao.toExponential(1)} × o campo externo médio.  Modelo 2D idealizado (malha ${nx}×${ny}, SOR, ${data.iterations} iterações, variação final ${data.delta.toExponential(1)}); campos em unidades de grade, não SI.`;
+  }
+}
+document.getElementById('seg-cage')?.addEventListener('click', e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  document.querySelectorAll('#seg-cage button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');cageMode=btn.dataset.m;drawCage();
+});
+
+function drawVisible(){
+  // only draw if element is in current slide
+  const on = slides[idx];
+  if(on.querySelector('#c1')) drawPlanar();
+  if(on.querySelector('#c2')) drawCoax();
+  if(on.querySelector('#c4')) drawTip();
+  if(on.querySelector('#c5')) drawCage();
+}
+
+window.addEventListener('resize', ()=>drawVisible());
+
+
+/* ========== controles de apresentação: imagens, texto e tela cheia ========== */
+(function setupSlideControls(){
+  slides.forEach((slide, slideIndex)=>{
+    const figures=[...slide.querySelectorAll('.chart-figure')];
+    if(figures.length){
+      const tools=document.createElement('div'); tools.className='gallery-tools';
+      const label=document.createElement('span'); label.className='hint'; label.textContent='Gráficos deste slide:';
+      const prev=document.createElement('button'); prev.className='sec'; prev.textContent='◀ Imagem anterior';
+      const next=document.createElement('button'); next.className='sec'; next.textContent='Próxima imagem ▶';
+      const count=document.createElement('span'); count.className='hint';
+      let active=0;
+      function select(k){ active=(k+figures.length)%figures.length; figures.forEach((f,i)=>{f.classList.toggle('gallery-active',i===active);f.classList.toggle('gallery-hidden',i!==active);}); count.textContent=`Imagem ${active+1} de ${figures.length}`; }
+      prev.addEventListener('click',()=>select(active-1)); next.addEventListener('click',()=>select(active+1));
+      tools.append(label,prev,next,count); figures[0].parentNode.insertBefore(tools,figures[0]); select(0);
+      figures.forEach((fig,i)=>fig.addEventListener('click',()=>{select(i);const img=fig.querySelector('img');if(img){modalImg.src=img.src;modalImg.alt=img.alt;modal.classList.add('open');}}));
+    }
+    const title=slide.querySelector('h2')?.textContent?.trim() || '';
+    const explanations={
+      'Por que eletrostática no robô?':'A proposta não é afirmar que o robô já sofreu uma falha eletrostática. É identificar materiais, geometrias e regiões que podem armazenar carga ou concentrar campo, separando o que foi observado do que ainda precisa ser medido.',
+      'O que vamos mostrar':'Os cinco blocos usam modelos diferentes: dielétricos em camadas, simetria cilíndrica, circuito RC, concentração de campo em pontas e solução 2D de Laplace para blindagem.',
+      'Parâmetros de referência':'Atenção à classificação: fenolite é o substrato da placa e cobre forma as trilhas; a fita preta é o isolamento externo observado. Capacitâncias dos BTS7960 e propriedades dielétricas específicas desses materiais não foram confirmadas.',
+      'Verniz + ar em série':'O modelo em série é uma representação simplificada do isolamento interno do enrolamento. As espessuras são hipóteses, não foram medidas dentro do motor Mingzhe.',
+      'Quanto o PWM estressa o isolamento?':'A sobretensão é varrida matematicamente para observar como o campo cresce com a tensão. Sem osciloscópio nos terminais do motor e sem medir o isolamento interno, não se conclui que o PWM real atingiu esses picos.',
+      'Cabos e campo radial':'A lei de Gauss é aplicada a um cabo coaxial equivalente. O chicote real do robô não é coaxial; a simulação ilustra dependências geométricas e não fornece a capacitância parasita real do cabo.',
+      'Capacitância e pré-carga':'A capacitância real dos módulos BTS7960 não foi identificada. O programa permite testar diferentes valores de C; cada curva é um cenário matemático até que os componentes sejam identificados ou medidos.',
+      'Efeito ponta e descarga eletrostática (ESD)':'ESD é a descarga eletrostática: transferência rápida de carga entre corpos com potenciais diferentes. As tensões e dimensões usadas nos gráficos são cenários de estudo; nenhuma descarga foi medida no robô.',
+      'Gaiola de Faraday (proposta)':'A gaiola não está instalada no VON BONAPARTE. No modelo fechado, o campo externo não penetra na cavidade ideal. Quando existe uma abertura, as linhas entram localmente por ela e o campo interno deixa de ser nulo. A simulação é 2D e qualitativa.',
+      'Questões obrigatórias — síntese':'Use esta página para revisar os conceitos que conectam os experimentos: potencial é escalar, campo é gradiente negativo do potencial, e uma blindagem fechada ideal pode proteger mesmo sem aterramento.',
+      'Em resumo':'As conclusões devem respeitar as limitações do modelo: resultados calculados ajudam a orientar medições e melhorias, mas não substituem ensaios no hardware.',
+      'Recomendações':'Priorize identificar capacitores e materiais, medir geometrias, organizar os cabos e testar continuidade elétrica antes de propor alterações definitivas.'
+    };
+    if(title && explanations[title]){
+      const detail=document.createElement('div'); detail.className='detail-text';
+      const extra=document.createElement('p'); extra.className='hint'; extra.textContent=explanations[title]; detail.append(extra);
+      const tools=document.createElement('div'); tools.className='text-tools';
+      const toggle=document.createElement('button'); toggle.className='sec'; toggle.textContent='Ver explicação do slide';
+      toggle.addEventListener('click',()=>{const open=detail.classList.toggle('show');toggle.textContent=open?'Ocultar explicação':'Ver explicação do slide';});
+      tools.append(toggle); slide.insertBefore(tools,slide.querySelector('h2')?.nextSibling||slide.firstChild); tools.after(detail);
+    }
+  });
+  document.querySelectorAll('.stage').forEach(stage=>{
+    const btn=document.createElement('button'); btn.type='button'; btn.textContent='⛶ Tela cheia'; btn.title='Expandir simulação';
+    btn.addEventListener('click',async()=>{try{if(!document.fullscreenElement) await stage.requestFullscreen(); else await document.exitFullscreen();}catch(err){alert('Tela cheia não disponível neste navegador.');}});
+    const ctrls=document.createElement('div'); ctrls.className='ctrls'; ctrls.append(btn); stage.append(ctrls);
+  });
+  const modal=document.getElementById('image-modal'), modalImg=modal.querySelector('img');
+  document.querySelectorAll('.chart-figure img').forEach(img=>img.title='Clique para ampliar o gráfico');
+  document.getElementById('image-modal-close').addEventListener('click',()=>modal.classList.remove('open'));
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
+})();
+
+show(0);
+</script>
+</body>
+</html>

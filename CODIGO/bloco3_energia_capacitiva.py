@@ -32,6 +32,7 @@ def experimento_3B():
         resultados.append({"R":R,"t":t,"VC":VC,"I":I})
     caminho=graficos.plot_pre_carga(resultados)
     print("C=100 µF foi escolhido apenas como cenário gráfico. Repetir com C medido.")
+    print("A Figura 4 não traz E(t): a espessura dielétrica dos capacitores internos do módulo não foi caracterizada.")
     return {"resultados":resultados,"grafico":caminho}
 
 def experimento_3C():

@@ -30,7 +30,7 @@ def experimento_2A():
 
     # Verificação da integral ∫ E dr = V0
     integral = np.trapezoid(E, r)
-    print(f"a = {a*1e3:.3f} mm, b = {b*1e3:.3f} mm, V0 = {V0} V")
+    print(f"a = {a*1e3:.3f} mm, b = {b*1e3:.3f} mm (b/a = {b/a:.3f}), V0 = {V0} V")
     print(f"E_max (em r=a) = {E[0]:.3e} V/m")
     print(f"Verificação ∫E dr ≈ {integral:.3f} V (deve ≈ {V0})")
 
@@ -49,6 +49,7 @@ def experimento_2B():
     C_total = C_linha * L
     print(f"Modelo cilíndrico ideal: a={a*1e3:.3f} mm; b={b*1e3:.3f} mm (b é hipótese)")
     print(f"C'={C_linha*1e12:.2f} pF/m; C para L={L:.2f} m: {C_total*1e12:.2f} pF")
+    print("Nota: b = 1,35 mm é aproximação adotada pela equipe (capa isolante, dados de compra e régua); εr = 3 é hipótese [D].")
     cenarios=[]
     for dvdt in dados.DV_DT_CENARIOS:
         Ic=C_total*dvdt

@@ -30,7 +30,10 @@ def _validacao_coaxial(n):
     v_ana = V0*np.log(b/r_p)/np.log(b/a)
     # (ii) desvio angular entre E e a direção radial, longe das bordas em escada
     Ex, Ey = mn.calcular_campo_eletrico(V, dx, dy)
-    zona = (R > 1.4*a) & (R < 0.85*b)
+    # Zona de amostragem: 15% afastada de cada superfície, dentro do dielétrico.
+    # (A faixa absoluta 1,4a–0,85b ficou vazia com b/a ≈ 1,5.)
+    folga = 0.15*(b-a)
+    zona = (R > a+folga) & (R < b-folga)
     cos = (Ex*X + Ey*Y)[zona]/(np.hypot(Ex, Ey)[zona]*R[zona])
     ang = np.degrees(np.arccos(np.clip(cos, -1, 1)))
     return [
@@ -51,6 +54,14 @@ def executar_validacoes(resultados):
     linhas.append({"teste":"1A_soma_quedas","analitico":d.V_MOTOR_NOM,
         "numerico":V_soma,"erro_relativo_pct":abs(V_soma-d.V_MOTOR_NOM)/d.V_MOTOR_NOM*100,
         "unidade":"V"})
+    # Bloco 1A, Equação (3): σ na interface deve coincidir pelos dois lados (continuidade de D_n)
+    # e V0 = σ/(C/A) deve reproduzir a tensão aplicada.
+    s1 = d.EPS0*d.EPS_R_AR*E1; s2 = d.EPS0*d.EPS_R_VERNIZ_CENARIO*E2
+    linhas.append({"teste":"1A_continuidade_sigma_ar_vs_verniz","analitico":s1,"numerico":s2,
+        "erro_relativo_pct":abs(s2-s1)/abs(s1)*100,"unidade":"C/m²"})
+    CA = d.EPS0/(d.D_AR_CENARIO/d.EPS_R_AR + d.D_VERNIZ_CENARIO/d.EPS_R_VERNIZ_CENARIO)
+    linhas.append({"teste":"1A_V0_igual_sigma_sobre_CA","analitico":d.V_MOTOR_NOM,
+        "numerico":s1/CA,"erro_relativo_pct":abs(s1/CA-d.V_MOTOR_NOM)/d.V_MOTOR_NOM*100,"unidade":"V"})
     # Bloco 2: integral radial do campo contra solução fechada.
     a=d.RAIO_CONDUTOR_EQ; b=d.RAIO_ISOLANTE_B_CENARIO; V0=d.V_BAT_MAX; er=d.EPS_R_ISOLANTE_CENARIO
     integral, _ = quad(lambda r: float(fisica.campo_coaxial(r,a,b,V0,er)), a, b)

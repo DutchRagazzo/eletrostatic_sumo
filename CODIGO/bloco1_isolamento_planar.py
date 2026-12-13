@@ -31,8 +31,19 @@ def experimento_1A():
     print(f"E_verniz = {E2:.3e} V/m")
     print(f"Razão E_ar/E_verniz = {E1/E2:.2f}  (maior no ar, como esperado)")
 
+    # Grandezas da Equação (3) do Caderno-Guia aplicadas ao cenário 1A:
+    # densidade superficial de carga livre na interface σ = ε0·εr1·E1 (= ε0·εr2·E2)
+    # e capacitância por unidade de área C/A = ε0 / (d1/εr1 + d2/εr2).
+    sigma_1 = dados.EPS0 * eps1 * E1
+    sigma_2 = dados.EPS0 * eps2 * E2
+    CA = dados.EPS0 / (d1/eps1 + d2/eps2)
+    print(f"σ (ar) = ε0·εr1·E1 = {sigma_1:.3e} C/m²; σ (verniz) = ε0·εr2·E2 = {sigma_2:.3e} C/m²")
+    print(f"C/A = ε0/(d1/εr1 + d2/εr2) = {CA:.3e} F/m²")
+    print("Nota: σ é a carga livre da interface, não carga de polarização; o fator εr entra no cálculo do campo.")
+
     caminho = graficos.plot_perfil_motor(x, V, E, d1)
-    return {"E_ar": E1, "E_verniz": E2, "grafico": caminho}
+    return {"E_ar": E1, "E_verniz": E2, "sigma": sigma_1, "sigma_verniz": sigma_2,
+            "CA": CA, "grafico": caminho}
 
 
 def experimento_1B():
